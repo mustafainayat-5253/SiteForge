@@ -1,9 +1,25 @@
-import { Link } from 'react-router';
-import { Zap, Plus, Settings, ExternalLink, Edit, MoreVertical, Globe, Clock, CheckCircle, AlertCircle } from 'lucide-react';
+import { Link, useNavigate } from 'react-router';
+import { Zap, Plus, Settings, ExternalLink, Edit, MoreVertical, Globe, Clock, CheckCircle, AlertCircle, LogOut } from 'lucide-react';
 import { mockWebsites } from '../data/mockData';
+import { authService } from '../api/services/auth.service';
+import { useAuthStore } from '../store/authStore';
 
 export function DashboardPage() {
   const trialDaysLeft = 24;
+  const navigate = useNavigate();
+  const { user, logout: clearAuth } = useAuthStore();
+  const userInitials = user?.email ? user.email.substring(0, 2).toUpperCase() : 'ME';
+
+  const handleLogout = async () => {
+    try {
+      await authService.logout();
+    } catch (error) {
+      console.error("Logout failed on server, clearing local session anyway.");
+    } finally {
+      clearAuth();
+      navigate('/login');
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -23,11 +39,15 @@ export function DashboardPage() {
             </nav>
 
             <div className="flex items-center gap-4">
-              <button className="text-gray-600 hover:text-gray-900">
-                <Settings className="w-5 h-5" />
+              <button 
+                onClick={handleLogout}
+                className="text-gray-600 hover:text-red-600 flex items-center gap-2 text-sm font-medium transition-colors"
+              >
+                <LogOut className="w-5 h-5" />
+                <span className="hidden sm:inline">Logout</span>
               </button>
-              <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-semibold">
-                JD
+              <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-semibold uppercase">
+                {userInitials}
               </div>
             </div>
           </div>
